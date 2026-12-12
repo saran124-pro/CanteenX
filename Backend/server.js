@@ -1,11 +1,20 @@
+require('dotenv').config();
 const express = require('express');
+const mysql = require('mysql2/promise');
 const cors = require('cors');
 
 const app = express();
 app.use(cors());
 app.use(express.json());
 
-// Kept in memory for now. MySQL will replace these later.
+const db = mysql.createPool({
+  host: 'localhost',
+  user: 'root',
+  password: process.env.DB_PASSWORD,
+  database: 'canteenx'
+});
+
+// The menu stays here for now. Orders are saved in MySQL.
 const MENU = [
   { id: 1, name: 'Masala dosa', price: 45, type: 'Tiffin' },
   { id: 2, name: 'Idli (2 pcs)', price: 25, type: 'Tiffin' },
@@ -16,14 +25,21 @@ const MENU = [
   { id: 7, name: 'Tea', price: 12, type: 'Drinks' },
   { id: 8, name: 'Lime juice', price: 20, type: 'Drinks' }
 ];
-const orders = [];
+
+async function findOrder(token) {
+  const [rows] = await db.query('SELECT * FROM orders WHERE token = ?', [Number(token) || 0]);
+  return rows[0];
+}
 
 app.get('/menu', (req, res) => res.json(MENU));
 
-app.get('/orders', (req, res) => res.json(orders));
+app.get('/orders', async (req, res) => {
+  const [rows] = await db.query('SELECT * FROM orders ORDER BY token');
+  res.json(rows);
+});
 
 // Expects: { "cart": { "3": 2 }, "payment": "Pay at counter" }
-app.post('/orders', (req, res) => {
+app.post('/orders', async (req, res) => {
   const { cart, payment } = req.body || {};
   const entries = Object.entries(cart || {});
   const valid = entries.length > 0 && entries.every(([id, qty]) =>
@@ -37,28 +53,30 @@ app.post('/orders', (req, res) => {
   const total = entries.reduce((sum, [id, qty]) =>
     sum + MENU.find(m => m.id === Number(id)).price * qty, 0);
 
-  const order = { token: orders.length + 1, cart, payment, total, status: 'New' };
-  orders.push(order);
-  res.status(201).json(order);
+  const [result] = await db.query(
+    'INSERT INTO orders (cart, payment, total) VALUES (?, ?, ?)',
+    [JSON.stringify(cart), payment, total]
+  );
+  res.status(201).json(await findOrder(result.insertId));
 });
 
 // Student checks one order
-app.get('/orders/:token', (req, res) => {
-  const order = orders.find(o => o.token === Number(req.params.token));
+app.get('/orders/:token', async (req, res) => {
+  const order = await findOrder(req.params.token);
   if (!order) return res.status(404).json({ error: 'Order not found' });
   res.json(order);
 });
 
 // Staff changes an order's status
-app.patch('/orders/:token', (req, res) => {
-  const order = orders.find(o => o.token === Number(req.params.token));
+app.patch('/orders/:token', async (req, res) => {
+  const order = await findOrder(req.params.token);
   const { status } = req.body || {};
   if (!order) return res.status(404).json({ error: 'Order not found' });
   if (!['Preparing', 'Ready', 'Collected', 'Rejected'].includes(status)) {
     return res.status(400).json({ error: 'Invalid status' });
   }
-  order.status = status;
-  res.json(order);
+  await db.query('UPDATE orders SET status = ? WHERE token = ?', [status, order.token]);
+  res.json({ ...order, status });
 });
 
 app.listen(3000, () => console.log('Server running at http://localhost:3000'));
