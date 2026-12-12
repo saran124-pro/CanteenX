@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CanteenX Staff</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>CanteenX staff</h1>
+    <p id="info">Loading orders…</p>
+  </header>
+  <div style="max-width:1132px; margin:auto; padding:16px">
+    <ul id="menu"></ul>
+  </div>
+
+  <script>
+    const API = 'http://localhost:3000';
+    const NEXT = { New: ['Preparing', 'Accept'], Preparing: ['Ready', 'Mark ready'], Ready: ['Collected', 'Confirm collection'] };
+    let menu = [];
+
+    async function load() {
+      try {
+        if (!menu.length) menu = await (await fetch(`${API}/menu`)).json();
+        const orders = await (await fetch(`${API}/orders`)).json();
+        const active = orders.filter(o => NEXT[o.status]);
+        document.getElementById('info').textContent = `${active.length} active orders`;
+        document.getElementById('menu').innerHTML = active.map(o => {
+          const items = Object.entries(o.cart)
+            .map(([id, qty]) => `<p>${menu.find(m => m.id === Number(id)).name} × ${qty}</p>`).join('');
+          const [status, label] = NEXT[o.status];
+          const reject = o.status === 'New'
+            ? `<button data-token="${o.token}" data-status="Rejected">Reject</button>` : '';
+          return `<li><h2>Token ${o.token}: ${o.status}</h2>${items}
+            <p><strong>₹${o.total}</strong> (${o.payment})</p>
+            <button data-token="${o.token}" data-status="${status}">${label}</button> ${reject}</li>`;
+        }).join('');
+      } catch (err) {
+        document.getElementById('info').textContent = 'Cannot reach the server.';
+      }
+    }
+
+    document.addEventListener('click', async e => {
+      const { token, status } = e.target.dataset;
+      if (!token) return;
+      await fetch(`${API}/orders/${token}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status })
+      });
+      load();
+    });
+
+    load();
+    setInterval(load, 3000);
+  </script>
+</body>
+</html>

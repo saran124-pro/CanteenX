@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CanteenX</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>CanteenX</h1>
+    <p>Order now, collect with your token.</p>
+  </header>
+
+  <main>
+    <section>
+      <nav id="filters" aria-label="Food type"></nav>
+      <ul id="menu"></ul>
+    </section>
+
+    <aside id="cart">
+      <h2>Your order</h2>
+      <ul id="items"></ul>
+      <p class="total">Total <strong id="total">₹0</strong></p>
+      <label><input type="radio" name="pay" value="Paid online" checked> Pay online (demo)</label>
+      <button id="place" disabled>Place order</button>
+      <div id="token" aria-live="polite" hidden></div>
+    </aside>
+  </main>
+
+  <a id="bar" href="#cart" hidden></a>
+  <script src="app.js"></script>
+</body>
+</html>
