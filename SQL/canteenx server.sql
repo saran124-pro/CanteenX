@@ -1,0 +1,11 @@
+CREATE DATABASE canteenx;
+USE canteenx;
+
+CREATE TABLE orders (
+  token INT AUTO_INCREMENT PRIMARY KEY,
+  cart JSON NOT NULL,
+  payment VARCHAR(20) NOT NULL,
+  total INT NOT NULL,
+  status VARCHAR(20) NOT NULL DEFAULT 'New',
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);

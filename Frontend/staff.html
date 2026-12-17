@@ -7,24 +7,153 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header>
-    <h1>CanteenX staff</h1>
-    <p id="info">Loading orders…</p>
-  </header>
-  <div style="max-width:1132px; margin:auto; padding:16px">
-    <ul id="menu"></ul>
+  <header class="staff-header">
+  <h1>CanteenX Staff</h1>
+  <p id="info">Loading orders…</p>
+
+  <a href="past-orders.html" class="past-orders-btn">
+    Past Orders
+  </a>
+</header>
+  
+<main class="staff-container">
+
+  <!-- Staff Login -->
+  <form id="login" class="staff-login" hidden>
+    <h2>Staff Login</h2>
+
+    <label for="password">Password</label>
+
+    <div class="pass">
+      <input type="password" id="password" required>
+
+      <button type="button" id="eye"
+        aria-label="Show password"
+        aria-pressed="false">
+        <svg width="20" height="20" viewBox="0 0 24 24"
+          fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7Z"/>
+          <circle cx="12" cy="12" r="3"/>
+        </svg>
+      </button>
+    </div>
+
+    <button type="submit">Log in</button>
+  </form>
+
+
+<div class="staff-stats">
+
+  <div class="stat-card">
+    <p>Active Orders</p>
+    <h2 id="activeCount">0</h2>
   </div>
+
+  <div class="stat-card">
+    <p>Ready for Pickup</p>
+    <h2 id="readyCount">0</h2>
+  </div>
+
+</div>
+
+  <div class="staff-dashboard">
+
+  <!-- Food Availability -->
+  <section id="availabilitySection" class="staff-section">
+    <div class="section-heading">
+      <div>
+        <h2>Food Availability</h2>
+        <p>Manage today's available food items.</p>
+      </div>
+      <span class="section-tag">MENU CONTROL</span>
+    </div>
+
+    <div id="availabilityList" class="availability-list"></div>
+  </section>
+
+  <!-- Order Management -->
+  <section id="orderSection" class="staff-section">
+    <div class="section-heading">
+      <div>
+        <h2>Order Management</h2>
+        <p>Accept, prepare and manage student orders.</p>
+      </div>
+      <span class="section-tag">LIVE ORDERS</span>
+    </div>
+
+    <ul id="menu" class="order-list"></ul>
+  </section>
+
+</div>
+
+    <ul id="menu" class="order-list"></ul>
+
+  </section>
+
+</main>
+
 
   <script>
     const API = 'http://localhost:3000';
     const NEXT = { New: ['Preparing', 'Accept'], Preparing: ['Ready', 'Mark ready'], Ready: ['Collected', 'Confirm collection'] };
     let menu = [];
+    let key = sessionStorage.getItem('staffKey');
 
+    function showLogin(message) {
+      key = null;
+      sessionStorage.removeItem('staffKey');
+      document.getElementById('login').hidden = false;
+      document.getElementById('menu').innerHTML = '';
+      document.getElementById('info').textContent = message;
+    }
+    // Load food availability controls
+async function loadAvailability() {
+  try {
+    const res = await fetch(`${API}/menu`);
+    menu = await res.json();
+
+    document.getElementById('availabilityList').innerHTML = menu.map(item => `
+      <div class="availability-item">
+        <div>
+          <strong>${item.name}</strong>
+          <span>₹${item.price}</span>
+        </div>
+
+        <div>
+          <span class="${item.available ? 'available' : 'sold-out'}">
+            ${item.available ? 'Available' : 'Sold Out'}
+          </span>
+
+          <button
+            data-food-id="${item.id}"
+            data-available="${!item.available}">
+            ${item.available ? 'Mark Sold Out' : 'Mark Available'}
+          </button>
+        </div>
+      </div>
+    `).join('');
+
+  } catch (error) {
+    document.getElementById('availabilityList').textContent =
+      'Unable to load food availability.';
+  }
+}
     async function load() {
-      try {
+     if (!key) return;
+
+try {
+  await loadAvailability();
         if (!menu.length) menu = await (await fetch(`${API}/menu`)).json();
-        const orders = await (await fetch(`${API}/orders`)).json();
+        const res = await fetch(`${API}/orders`, { headers: { Authorization: key } });
+        if (res.status === 401) return showLogin('Please log in again.');
+        const orders = await res.json();
         const active = orders.filter(o => NEXT[o.status]);
+        // Update dashboard statistics
+document.getElementById('activeCount').textContent =
+  active.length;
+
+document.getElementById('readyCount').textContent =
+  orders.filter(o => o.status === 'Ready').length;
         document.getElementById('info').textContent = `${active.length} active orders`;
         document.getElementById('menu').innerHTML = active.map(o => {
           const items = Object.entries(o.cart)
@@ -32,9 +161,39 @@
           const [status, label] = NEXT[o.status];
           const reject = o.status === 'New'
             ? `<button data-token="${o.token}" data-status="Rejected">Reject</button>` : '';
-          return `<li><h2>Token ${o.token}: ${o.status}</h2>${items}
-            <p><strong>₹${o.total}</strong> (${o.payment})</p>
-            <button data-token="${o.token}" data-status="${status}">${label}</button> ${reject}</li>`;
+          
+return `
+  <li class="order-card">
+
+    <div class="order-card-header">
+      <h3>Token #${o.token}</h3>
+      <span class="order-status status-${o.status.toLowerCase()}">
+        ${o.status}
+      </span>
+    </div>
+
+    <div class="order-items">
+      ${items}
+    </div>
+
+    <div class="order-payment">
+      <strong>₹${o.total}</strong>
+      <span>${o.payment}</span>
+    </div>
+
+    <div class="order-actions">
+      <button
+        class="primary-action"
+        data-token="${o.token}"
+        data-status="${status}">
+        ${label}
+      </button>
+      ${reject}
+    </div>
+
+  </li>
+`;
+
         }).join('');
       } catch (err) {
         document.getElementById('info').textContent = 'Cannot reach the server.';
@@ -42,16 +201,89 @@
     }
 
     document.addEventListener('click', async e => {
-      const { token, status } = e.target.dataset;
-      if (!token) return;
-      await fetch(`${API}/orders/${token}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ status })
-      });
-      load();
+
+  // Food availability button
+  const { foodId, available, token, status } = e.target.dataset;
+
+  if (foodId) {
+    try {
+      const res = await fetch(
+        `${API}/staff/menu/${foodId}/availability`,
+        {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: key
+          },
+          body: JSON.stringify({
+            available: available === 'true'
+          })
+        }
+      );
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        alert(data.error || 'Availability update failed');
+        return;
+      }
+
+      await loadAvailability();
+
+    } catch (error) {
+      alert('Cannot update food availability.');
+    }
+
+    return;
+  }
+
+  // Existing order status button
+  if (!token) return;
+
+  await fetch(`${API}/orders/${token}`, {
+    method: 'PATCH',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: key
+    },
+    body: JSON.stringify({ status })
+  });
+
+  load();
+});
+
+    // Eye button: show or hide the password
+    function showPassword(show) {
+      document.getElementById('password').type = show ? 'text' : 'password';
+      const eye = document.getElementById('eye');
+      eye.setAttribute('aria-pressed', show);
+      eye.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+    }
+    document.getElementById('eye').addEventListener('click', () => {
+      showPassword(document.getElementById('password').type === 'password');
     });
 
+    document.getElementById('login').addEventListener('submit', async e => {
+      e.preventDefault();
+      try {
+        const res = await fetch(`${API}/staff/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password: document.getElementById('password').value })
+        });
+        if (!res.ok) return showLogin('Wrong password.');
+        key = (await res.json()).key;
+        sessionStorage.setItem('staffKey', key);
+        e.target.reset();
+        showPassword(false);
+        e.target.hidden = true;
+        load();
+      } catch (err) {
+        showLogin('Cannot reach the server.');
+      }
+    });
+
+    if (!key) showLogin('Log in to see orders.');
     load();
     setInterval(load, 3000);
   </script>

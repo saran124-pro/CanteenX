@@ -1,0 +1,136 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CanteenX - Past Orders</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <header class="staff-header">
+    <h1>CanteenX Staff</h1>
+    <p>Past Orders History</p>
+
+    <a href="staff.html" class="past-orders-btn">
+      ← Dashboard
+    </a>
+  </header>
+
+  <main class="past-container">
+
+    <section class="staff-section">
+      <div class="section-heading">
+        <div>
+          <h2 style="color: aliceblue;">Past Orders</h2>
+          <p>Collected and rejected orders.</p>
+        </div>
+      </div>
+
+      <div id="pastInfo">Loading past orders...</div>
+
+      <div id="pastOrders" class="past-orders-list"></div>
+    </section>
+
+  </main>
+
+  <script>
+    const API = 'http://localhost:3000';
+
+    const key = sessionStorage.getItem('staffKey');
+
+    const pastInfo = document.getElementById('pastInfo');
+    const pastOrders = document.getElementById('pastOrders');
+
+    async function loadPastOrders() {
+
+      if (!key) {
+        pastInfo.innerHTML =
+          'Please <a href="staff.html">log in as staff</a> first.';
+        return;
+      }
+
+      try {
+        const [orderRes, menuRes] = await Promise.all([
+          fetch(`${API}/orders`, {
+            headers: { Authorization: key }
+          }),
+          fetch(`${API}/menu`)
+        ]);
+
+        if (orderRes.status === 401) {
+          pastInfo.textContent = 'Session expired. Please log in again.';
+          return;
+        }
+
+        if (!orderRes.ok || !menuRes.ok) {
+          throw new Error('Unable to load data');
+        }
+
+        const orders = await orderRes.json();
+        const menu = await menuRes.json();
+
+        const history = orders.filter(order =>
+          ['Collected', 'Rejected'].includes(order.status)
+        );
+
+        pastInfo.textContent = `${history.length} past orders`;
+
+        if (history.length === 0) {
+          pastOrders.innerHTML =
+            '<p class="empty-history">No past orders yet.</p>';
+          return;
+        }
+
+        pastOrders.innerHTML = history.map(order => {
+
+          const items = Object.entries(order.cart)
+            .map(([id, qty]) => {
+              const food = menu.find(item => item.id === Number(id));
+              return `<p>${food ? food.name : 'Food item'} × ${qty}</p>`;
+            })
+            .join('');
+
+          const date = order.created_at
+            ? new Date(order.created_at).toLocaleString()
+            : '';
+
+          return `
+            <div class="past-order-card">
+
+              <div class="order-card-header">
+                <h3>Token #${order.token}</h3>
+
+                <span class="order-status status-${order.status.toLowerCase()}">
+                  ${order.status}
+                </span>
+              </div>
+
+              <div class="order-items">
+                ${items}
+              </div>
+
+              <div class="order-payment">
+                <strong>₹${order.total}</strong>
+                <span>${order.payment}</span>
+              </div>
+
+              <small class="past-order-date">${date}</small>
+
+            </div>
+          `;
+        }).join('');
+
+      } catch (error) {
+        pastInfo.textContent =
+          'Unable to connect to the server. Please try again.';
+      }
+    }
+
+    loadPastOrders();
+  </script>
+
+</body>
+</html>

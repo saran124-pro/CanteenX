@@ -32,3 +32,774 @@ button:focus-visible, a:focus-visible { outline:3px solid var(--turmeric); }
   #cart { position:sticky; top:16px; }
   #bar { display:none; }
 }
+
+/* Login card, matching the order panel */
+#login { background:var(--card); border-radius:12px; padding:20px; display:grid; gap:14px; max-width:360px; margin:32px auto; }
+#login label { display:grid; gap:6px; }
+#login input { font:inherit; padding:10px; border-radius:8px; border:2px solid var(--green); background:var(--bg); color:var(--ink); }
+#login input:focus-visible { outline:3px solid var(--turmeric); }
+
+/* Password field with eye button */
+.pass { display:flex; gap:8px; margin-top:-8px; }
+.pass input { flex:1; min-width:0; }
+#eye { display:grid; place-items:center; }
+#eye[aria-pressed="true"] { background:var(--turmeric); color:#17261d; }
+
+/* Food photos */
+#menu li.food { padding:0; overflow:hidden; }
+.food img { width:100%; height:140px; object-fit:cover; display:block; }
+.food .row { padding:14px; }
+
+/* Student Order Tracker */
+#tracking {
+  max-width: 600px;
+  width: 90%;
+  margin: 50px auto 30px;
+  padding: 25px;
+  text-align: center;
+  background: #586e1b;
+  border-radius: 14px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+}
+
+#tracking h2 {
+  margin-bottom: 10px;
+}
+
+.track-form {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+#trackToken {
+  width: 60%;
+  padding: 12px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+}
+
+#trackingResult {
+  margin-top: 20px;
+  text-align: center;
+}
+
+@media (max-width: 500px) {
+  .track-form {
+    flex-direction: column;
+  }
+
+  #trackToken,
+  #trackBtn {
+    width: 100%;
+  }
+}
+
+/* =========================
+   STUDENT ACCOUNT SECTION
+========================= */
+
+#auth {
+  max-width: 430px;
+  width: 90%;
+  margin: 35px auto;
+  padding: 25px;
+  background: #ffffff;
+  border-radius: 14px;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
+  text-align: center;
+}
+
+#auth h2 {
+  margin-bottom: 18px;
+  color: #222;
+}
+
+#authButtons {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+#auth button {
+  cursor: pointer;
+  padding: 11px 18px;
+  border: none;
+  border-radius: 8px;
+  background: #222;
+  color: white;
+  font-size: 14px;
+}
+
+#authButtons button {
+  flex: 1;
+}
+
+#auth button:hover {
+  background: #444;
+}
+
+#auth form {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+#auth form h3 {
+  margin-bottom: 5px;
+}
+
+#auth input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 13px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  font-size: 14px;
+  outline: none;
+}
+
+#auth input:focus {
+  border-color: #333;
+}
+
+#auth form button {
+  margin-top: 5px;
+}
+
+#authMessage {
+  margin-top: 12px;
+  font-size: 14px;
+}
+
+#logoutBtn {
+  margin-top: 10px;
+}
+
+#accountStatus {
+  margin-top: 12px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* =========================
+   RESPONSIVE AUTH UI
+========================= */
+
+@media (max-width: 500px) {
+  #auth {
+    padding: 20px;
+  }
+}
+
+/* Login popup */
+#auth {
+  display: none;
+}
+
+#auth.show {
+  display: block;
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 1001;
+  width: 90%;
+  max-width: 430px;
+  max-height: 85vh;
+  overflow-y: auto;
+}
+
+/* Dark background */
+#authOverlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.65);
+  z-index: 1000;
+}
+
+#authOverlay.show {
+  display: block;
+}
+#auth {
+  position: relative;
+}
+
+.close-auth {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  width: 35px;
+  height: 35px;
+  padding: 0 !important;
+  font-size: 25px !important;
+  background: transparent !important;
+  color: #333 !important;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.close-auth:hover {
+  background: #eee !important;
+}
+#logoutBtn {
+  display: block;
+  margin: 10px auto;
+}
+header {
+  position: relative;
+}
+
+#logoutBtn {
+  position: absolute;
+  top: 15px;
+  right: 20px;
+  margin: 0;
+  padding: 8px 16px;
+  background: transparent;
+  color: inherit;
+  border: 1px solid #ccc;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+#logoutBtn:hover {
+  background: #222;
+  color: white;
+}
+
+
+/* ===== STAFF DASHBOARD ===== */
+
+.staff-container {
+  max-width: 1150px;
+  margin: 30px auto;
+  padding: 0 20px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+}
+
+.staff-section {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 14px;
+  padding: 25px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
+}
+
+.section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 22px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid #eeeeee;
+}
+
+.section-heading h2 {
+  margin: 0 0 6px;
+  font-size: 22px;
+  color: #222222;
+}
+
+.section-heading p {
+  margin: 0;
+  color: #777777;
+  font-size: 14px;
+}
+
+.section-tag {
+  background: #f1f5f9;
+  color: #475569;
+  padding: 7px 12px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+/* Food availability */
+
+.availability-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.availability-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  padding: 15px;
+  border: 1px solid #eeeeee;
+  border-radius: 10px;
+  background: #1b281f;
+}
+
+.availability-item strong {
+  display: block;
+  margin-bottom: 5px;
+}
+
+.availability-item span {
+  font-size: 13px;
+}
+
+.availability-item button {
+  margin-top: 8px;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 7px;
+  cursor: pointer;
+  background: #ff0c0c;
+  color: white;
+}
+
+.available {
+  color: #15803d;
+  font-weight: 600;
+}
+
+.sold-out {
+  color: #dc2626;
+  font-weight: 600;
+}
+
+/* Order management */
+
+.order-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+}
+
+.order-list li {
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 18px;
+  background: #000000;
+}
+
+.order-list li h2 {
+  font-size: 17px;
+  margin: 0 0 12px;
+}
+
+.order-list li p {
+  margin: 8px 0;
+}
+
+/* Staff login */
+
+.staff-login {
+  background: rgb(255, 255, 255);
+  padding: 25px;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  max-width: 420px;
+  width: 100%;
+  margin: 20px auto;
+}
+
+@media (max-width: 700px) {
+  .availability-list,
+  .order-list {
+    grid-template-columns: 1fr;
+  }
+
+  .staff-section {
+    padding: 17px;
+  }
+
+  .section-heading {
+    align-items: flex-start;
+  }
+
+  .availability-item {
+    flex-wrap: wrap;
+  }
+}
+
+
+/* SIDE-BY-SIDE STAFF DASHBOARD */
+
+.staff-dashboard {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  gap: 24px;
+  align-items: start;
+  width: 100%;
+}
+
+.staff-section {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.availability-list {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.order-list {
+  grid-template-columns: 1fr;
+}
+
+/* Responsive layout for smaller screens */
+@media (max-width: 900px) {
+  .staff-dashboard {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ===== FIX STAFF DASHBOARD OVERFLOW ===== */
+
+.staff-container {
+  width: 100%;
+  max-width: 1400px;
+  box-sizing: border-box;
+  margin: 30px auto;
+  padding: 0 20px 40px;
+}
+
+.staff-dashboard {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(300px, 1fr);
+  gap: 24px;
+  width: 100%;
+  align-items: start;
+}
+
+.staff-section {
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.availability-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.availability-item {
+  min-width: 0;
+  box-sizing: border-box;
+  flex-wrap: wrap;
+}
+
+.availability-item > div {
+  min-width: 0;
+}
+
+.availability-item button {
+  max-width: 100%;
+  white-space: normal;
+}
+
+.order-list {
+  display: grid;
+  grid-template-columns: 1fr;
+  min-width: 0;
+}
+
+/* Tablet and mobile */
+@media (max-width: 950px) {
+  .staff-dashboard {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* STAFF ORDER SUMMARY */
+
+.staff-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.stat-card {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 18px 22px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+}
+
+.stat-card p {
+  color: #777777;
+  margin: 0 0 8px;
+  font-size: 14px;
+}
+
+.stat-card h2 {
+  font-size: 30px;
+  margin: 0;
+  color: #222222;
+}
+
+@media (max-width: 600px) {
+  .staff-stats {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .availability-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+  .availability-item {
+    flex-wrap: nowrap;
+  }
+
+  .staff-section {
+    padding: 16px;
+  }
+
+/* ===== PROFESSIONAL ORDER CARDS ===== */
+
+.order-list {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.order-card {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.order-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.order-card-header h3 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.order-status {
+  padding: 6px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.status-new {
+  background: #fff7ed;
+  color: #c2410c;
+}
+
+.status-preparing {
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.status-ready {
+  background: #f0fdf4;
+  color: #15803d;
+}
+
+.order-items {
+  border-top: 1px solid #eeeeee;
+  border-bottom: 1px solid #eeeeee;
+  padding: 10px 0;
+}
+
+.order-items p {
+  margin: 5px 0;
+  font-size: 14px;
+}
+
+.order-payment {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 14px 0;
+}
+
+.order-payment strong {
+  font-size: 20px;
+}
+
+.order-payment span {
+  color: #777777;
+  font-size: 13px;
+}
+
+.order-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.order-actions button {
+  padding: 9px 13px;
+  border: none;
+  border-radius: 7px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.order-actions .primary-action {
+  background: #15803d;
+  color: white;
+}
+
+.order-actions button:not(.primary-action) {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.order-actions button:hover {
+  opacity: 0.85;
+}
+.staff-header {
+  position: relative;
+}
+
+.past-orders-btn {
+  position: absolute;
+  top: 15px;
+  right: 150px;
+  padding: 9px 16px;
+  border: 1px solid #ccc;
+  border-radius: 7px;
+  color: inherit;
+  text-decoration: none;
+  font-size: 14px;
+}
+
+.past-orders-btn:hover {
+  background: #222;
+  color: white;
+}
+
+@media (max-width: 600px) {
+  .past-orders-btn {
+    position: static;
+    display: inline-block;
+    margin-top: 10px;
+  }
+}
+
+
+/* ===== CANTEENX PAST ORDERS - MATCHING THEME ===== */
+
+.past-container {
+  max-width: 1000px;
+  margin: 30px auto;
+  padding: 16px;
+}
+
+.past-container .staff-section {
+  background: var(--card);
+  color: var(--ink);
+  border: 1px solid rgb(219, 226, 222);
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 4px 15px rgba(23, 38, 29, 0.06);
+}
+
+.past-orders-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.past-order-card {
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid rgba(31, 107, 67, 0.2);
+  border-left: 4px solid var(--green);
+  border-radius: 10px;
+  padding: 18px;
+  min-width: 0;
+}
+
+.past-order-card .order-card-header {
+  border-bottom: 1px solid rgba(31, 107, 67, 0.18);
+  padding-bottom: 12px;
+}
+
+.past-order-card h3 {
+  color: var(--green);
+}
+
+.past-order-card .order-items {
+  border-color: rgba(31, 107, 67, 0.18);
+}
+
+.past-order-card .order-payment strong {
+  color: var(--green);
+}
+
+.past-order-date {
+  color: var(--ink);
+  opacity: 0.65;
+  display: block;
+  margin-top: 12px;
+}
+
+.status-collected {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.status-rejected {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.empty-history {
+  background: var(--bg);
+  border: 1px dashed var(--green);
+  border-radius: 10px;
+  padding: 25px;
+  text-align: center;
+  color: var(--ink);
+}
+
+.past-orders-btn {
+  background: var(--turmeric);
+  color: #17261d;
+  border-radius: 8px;
+  padding: 9px 16px;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.past-orders-btn:hover {
+  filter: brightness(0.95);
+}
+
+@media (max-width: 650px) {
+  .past-orders-list {
+    grid-template-columns: 1fr;
+  }
+
+  .past-container .staff-section {
+    padding: 16px;
+  }
+}
